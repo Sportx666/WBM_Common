@@ -399,7 +399,8 @@ namespace wbm_common.DataObjects
                         new ChangeTrackerData("StockRateCategoryID", "Stock Rate Category ID"),
                         new ChangeTrackerData("ItemsPerPallet", "Items Per Pallet"),
                         new ChangeTrackerData("ItemsPerLayer", "Items Per Layer"),
-                        new ChangeTrackerData("Paperless_KeyID", "Paperless Key ID")
+                        new ChangeTrackerData("Paperless_KeyID", "Paperless Key ID"),
+                        new ChangeTrackerData("LayerPickEligible", "Layer Pick Eligible")
                     };
                 }
                 return _ListChangeTrackerData;

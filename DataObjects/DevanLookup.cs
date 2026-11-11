@@ -18,7 +18,7 @@ namespace wbm_common.DataObjects
             public List<int> ListSiteID { get; set; }
             public List<int> ListContainerSizeID { get; set; }
 
-            public Boolean? IsContainerLoose { get; set; }
+            public List<int> ListContainerUnLoadTypeID { get; set; }
 
             public int? MaximumSKUCount_min { get; set; }
 
@@ -83,14 +83,14 @@ namespace wbm_common.DataObjects
                             Company.ShortName AS Company_ShortName,
                             Owner.Name AS Owner_Name,
                             ContainerSize.PublicID AS ContainerSize_PublicID,
-                            RateCode.Description AS RateCode_RateCode,
+                            ContainerUnLoadType.PublicID as ContainerUnloadType_PublicID,
                            Security_User.PublicID as Created_UserPublicID
                     FROM DevanLookup 
                         LEFT JOIN Site ON DevanLookup.SiteID = Site.ID
                         LEFT JOIN Company ON DevanLookup.CompanyID = Company.ID
                         LEFT JOIN Owner ON DevanLookup.OwnerID = Owner.ID
                         LEFT JOIN ContainerSize ON DevanLookup.ContainerSizeID = ContainerSize.ID
-                        LEFT JOIN RateCode ON DevanLookup.RateCollectionRateChargeCode = RateCode.RateCode
+                        LEFT JOIN ContainerUnLoadType on DevanLookup.ContainerUnLoadTypeID = ContainerUnLoadType.ID
                         LEFT JOIN Security_User on DevanLookup.CreatedUserID = Security_User.ID
                     WHERE 1=1");
 
@@ -125,17 +125,18 @@ namespace wbm_common.DataObjects
                         ListSqlParameter.AddRange(generateListParamater);
                 }
 
-                if (DataObjectSQLGenerator.Int_MinMax("MaximumSKUCount", MaximumSKUCount_min, MaximumSKUCount_max, out generateSQL, out generateListParamater, "DevanLookup."))
+                if (DataObjectSQLGenerator.ListContainerUnLoadTypeID(ListContainerUnLoadTypeID, out generateSQL, out generateListParamater, "DevanLookup."))
                 {
                     sb.Append(generateSQL);
                     if (generateListParamater != null)
                         ListSqlParameter.AddRange(generateListParamater);
                 }
 
-                if (IsContainerLoose.HasValue)
+                if (DataObjectSQLGenerator.Int_MinMax("MaximumSKUCount", MaximumSKUCount_min, MaximumSKUCount_max, out generateSQL, out generateListParamater, "DevanLookup."))
                 {
-                    sb.Append(" AND DevanLookup.IsContainerLoose = @IsContainerLoose");
-                    ListSqlParameter.Add(new SqlParameter("@IsContainerLoose", IsContainerLoose.Value));
+                    sb.Append(generateSQL);
+                    if (generateListParamater != null)
+                        ListSqlParameter.AddRange(generateListParamater);
                 }
 
                 if (BaseGenerateSqlQuery("DevanLookup", out generateSQL, out generateListParamater))
@@ -147,9 +148,6 @@ namespace wbm_common.DataObjects
 
                 SqlQuery = sb.ToString();
             }
-
-
-
         }
 
         public dbRow dbRow_instance { get; set; }
@@ -163,7 +161,8 @@ namespace wbm_common.DataObjects
             public int SiteID { get; set; }
             [Range(1, int.MaxValue, ErrorMessage = "ContainerSizeID is required")]
             public int ContainerSizeID { get; set; }
-            public Boolean IsContainerLoose { get; set; }
+            [Range(1, int.MaxValue, ErrorMessage = "ContainerUnLoadTypeID is required")]
+            public int ContainerUnLoadTypeID { get; set; }
             [Range(1, int.MaxValue, ErrorMessage = "MaximumSKUCount is required")]
             public int MaximumSKUCount { get; set; }
             [Required(AllowEmptyStrings = false, ErrorMessage = "RateCollectionRateChargeCode is required")]
@@ -176,7 +175,7 @@ namespace wbm_common.DataObjects
             public string? Owner_Name { get; set; }
             public string? Site_PublicID { get; set; }
             public string? ContainerSize_PublicID { get; set; }
-            public string? RateCode_RateCode { get; set; }
+            public string? ContainerUnLoadType_PublicID { get; set; }
             public string? Created_UserPublicID { get; set; }
 
         }
@@ -187,7 +186,7 @@ namespace wbm_common.DataObjects
             public List<dbRow> ListResult { get; set; }
         }
         [JsonIgnore]
-        public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "SiteID", "OwnerID", "ContainerSizeID", "MaximumSKUCount", "RateCollectionRateChargeCode" };
+        public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "SiteID", "OwnerID", "ContainerSizeID", "ContainerUnLoadTypeID", "MaximumSKUCount", "RateCollectionRateChargeCode" };
         private static List<ChangeTrackerData> _ListChangeTrackerData;
 
         public static List<ChangeTrackerData> ListChangeTrackerData
@@ -202,7 +201,7 @@ namespace wbm_common.DataObjects
                         new ChangeTrackerData("OwnerID", "Owner ID"),
                         new ChangeTrackerData("SiteID", "Site ID"),
                         new ChangeTrackerData("ContainerSizeID", "Container Size ID"),
-                        new ChangeTrackerData("IsContainerLoose", "Is Container Loose"),
+                        new ChangeTrackerData("ContainerUnLoadTypeID", "Container UnLoad Type ID"),
                         new ChangeTrackerData("MaximumSKUCount", "Maximum SKU Count"),
                         new ChangeTrackerData("RateCollectionRateChargeCode", "Rate Collection Rate Chargecode")
                     };

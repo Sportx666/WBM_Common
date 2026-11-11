@@ -233,6 +233,10 @@ namespace wbm_common.DataObjects
             public int OwnerID { get; set; }
             [Range(1, int.MaxValue, ErrorMessage = "SiteID is required")]
             public int SiteID { get; set; }
+
+            [Range(0, int.MaxValue, ErrorMessage = "SortOrder is required")]
+            public int SortOrder { get; set; }
+
             [Required(ErrorMessage = "TransactionDateTime is required")]
             public DateTime TransactionDateTime { get; set; }
             [Range(1, int.MaxValue, ErrorMessage = "RateCodeID is required")]
@@ -289,7 +293,7 @@ namespace wbm_common.DataObjects
             public List<dbRow> ListResult { get; set; }
         }
         [JsonIgnore]
-        public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "OwnerID", "SiteID", "TransactionHeaderID", "TransactionDateTime", "RateCodeID"
+        public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "OwnerID", "SiteID", "SortOrder", "TransactionHeaderID", "TransactionDateTime", "RateCodeID"
                 , "RateCode" , "ChargeDescription" , "FullDescription" , "Quantity" , "CalculatedRate", "CalculatedExtended", "CalculatedFuel", "Override", "ActualCustomerRate",
             "ActualCustomerExtended", "ActualCustomerFuel", "ExceptionFlag" };
         private static List<ChangeTrackerData> _ListChangeTrackerData;
@@ -306,6 +310,7 @@ namespace wbm_common.DataObjects
                         new ChangeTrackerData("CompanyID", "Company ID"),
                         new ChangeTrackerData("OwnerID", "Owner ID"),
                         new ChangeTrackerData("SiteID", "Site ID"),
+                        new ChangeTrackerData("SortOrder", "Sort Order"),
                         new ChangeTrackerData("TransactionDateTime", "Transaction DateTime"),
                         new ChangeTrackerData("RateCodeID", "Rate Code ID"),
                         new ChangeTrackerData("RateCode", "Rate Code"),

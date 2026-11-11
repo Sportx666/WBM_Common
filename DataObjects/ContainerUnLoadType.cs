@@ -102,6 +102,8 @@ namespace wbm_common.DataObjects
             [Required(AllowEmptyStrings = false, ErrorMessage = "Description is required")]
             public string Description { get; set; }
 
+            public Boolean IsLoose { get; set; }
+
             public int SortOrder { get; set; }
 
         }
@@ -132,6 +134,7 @@ namespace wbm_common.DataObjects
                     {
                         new ChangeTrackerData("PublicID", "Public ID"),
                         new ChangeTrackerData("Description", "Description"),
+                        new ChangeTrackerData("IsLoose", "Is Loose"),
                         new ChangeTrackerData("SortOrder", "Sort Order"),
                     };
                 }

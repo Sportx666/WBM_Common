@@ -31,6 +31,34 @@ namespace wbm_common.DataObjects
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
 
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (!String.IsNullOrEmpty(Paperless_KeyID))
+                {
+                    SearchMode = SearchModeType.Paperless_KeyID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    if (string.IsNullOrEmpty(PublicID) && string.IsNullOrEmpty(Description))
+                {
+                    if (ListSiteID == null || (ListSiteID != null && ListSiteID.Count == 0))
+                    {
+                        SearchMode = SearchModeType.AllRecords;
+                    }
+                    else
+                        SearchMode = SearchModeType.Undefined;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined; 
+            }
+
             public System.Boolean IsValid()
             {
                 ValidationErrors = new List<Tuple<string, string>>();
@@ -196,5 +224,19 @@ namespace wbm_common.DataObjects
                 return _ListChangeTrackerData;
             }
         }
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.Description = ext.Description;
+            rtn.PublicID = ext.PublicID;
+            rtn.SiteID = ext.SiteID;
+            rtn.SortOrder = ext.SortOrder;
+
+            return rtn;
+        }
+
+
     }
 }

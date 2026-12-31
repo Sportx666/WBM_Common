@@ -26,9 +26,24 @@ namespace wbm_common.DataObjects
                 SingleID = 1,
                 SinglePurchaseOrderHeaderID = 2,
                 AllRecords = 3,
+                ListID = 4
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -53,6 +68,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("PurchaseOrderHeaderID", "Single Purchase Order Header ID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -113,7 +136,7 @@ namespace wbm_common.DataObjects
 
                 if (!string.IsNullOrEmpty(ProductCode))
                 {
-                    sb.Append(" AND ProductCode like '%' + @ProductCode + '%'");
+                    sb.Append(" AND PuchaseOrderDetail.ProductCode like '%' + @ProductCode + '%'");
                     ListSqlParameter.Add(new SqlParameter("@ProductCode", ProductCode));
                 }
 
@@ -144,26 +167,42 @@ namespace wbm_common.DataObjects
 
             public int PalletStorageRateCodeID { get; set; }
 
-            [NotMapped]
-            public string Company_ShortName { get; set; }
+        }
 
-            [NotMapped]
-            public string Owner_Name { get; set; }
+        public class dbRowExtended: dbRow
+        {
+            public string? Company_ShortName { get; set; }
 
-            [NotMapped]
-            public string Site_PublicID { get; set; }
+            public string? Owner_Name { get; set; }
 
-            [NotMapped]
-            public string Stock_ProductCode { get; set; }
+            public string? Site_PublicID { get; set; }
 
-            [NotMapped]
-            public string PalletStorageType_PublicID { get; set; }
+            public string? Stock_ProductCode { get; set; }
 
+            public string? PalletStorageType_PublicID { get; set; }
         }
 
         public class SearchResult
         {
             public List<dbRow> ListResult { get; set; }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CompanyID = ext.CompanyID;
+            rtn.LineNumber = ext.LineNumber;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.PalletStorageRateCodeID = ext.PalletStorageRateCodeID;
+            rtn.QuantityOrdered = ext.QuantityOrdered;
+            rtn.QuantityReceived = ext.QuantityReceived;
+            rtn.SiteID = ext.SiteID;
+            rtn.StockID = ext.StockID;
+
+            return rtn;
+        }
+
     }
 }

@@ -26,10 +26,26 @@ namespace wbm_common.DataObjects
                 SingleID = 1,
                 SingleTransactionHeader = 2,
                 SingleTransactionDetail = 3,
-                AllRecords = 4
+                AllRecords = 4,
+                ListID = 5
             }
 
-            public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public SearchModeType SearchMode { get; set; }
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
+
 
             public System.Boolean IsValid()
             {
@@ -62,6 +78,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("TransactionDetail", "TransactionDetailID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -119,7 +143,7 @@ namespace wbm_common.DataObjects
 
                 if (!string.IsNullOrEmpty(NoteText))
                 {
-                    sb.Append(" AND NoteText like '%' + @NoteText + '%'");
+                    sb.Append(" AND TransactionNotes.NoteText like '%' + @NoteText + '%'");
                     ListSqlParameter.Add(new SqlParameter("@NoteText", NoteText));
                 }
 
@@ -184,6 +208,21 @@ namespace wbm_common.DataObjects
                 return _ListChangeTrackerData;
             }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.NoteText = ext.NoteText;
+            rtn.NoteTypeID = ext.NoteTypeID;
+            rtn.NoteType_PublicID = ext.NoteType_PublicID;
+            rtn.TransactionDetailID = ext.TransactionDetailID;
+            rtn.TransactionHeaderID = ext.TransactionHeaderID;
+
+            return rtn;
+        }
+
 
     }
 }

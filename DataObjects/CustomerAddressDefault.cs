@@ -30,9 +30,25 @@ namespace wbm_common.DataObjects
                 Undefined = 0,
                 SingleID = 1,
                 AllRecords = 2,
+                ListID = 3
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -49,6 +65,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("ID", "Single ID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -213,6 +237,22 @@ namespace wbm_common.DataObjects
                 }
                 return _ListChangeTrackerData;
             }
+        }
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.Description = ext.Description;
+            rtn.PublicID = ext.PublicID;
+            rtn.SortOrder = ext.SortOrder;
+            rtn.CompanyID = ext.CompanyID;
+            rtn.InvoiceEnclosed = ext.InvoiceEnclosed;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.PalletHireDelayDays = ext.PalletHireDelayDays;
+            rtn.SiteID = ext.SiteID;
+
+            return rtn;
         }
 
     }

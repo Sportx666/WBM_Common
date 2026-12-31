@@ -29,6 +29,16 @@ namespace wbm_common.DataObjects
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -139,9 +149,28 @@ namespace wbm_common.DataObjects
 
         }
 
+        public class dbRowExtended : dbRow 
+        {
+        }
         public class SearchResult
         {
             public List<dbRow> ListResult { get; set; }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.ColumnName = ext.ColumnName;
+            rtn.FromInt = ext.FromInt;
+            rtn.FromString = ext.FromString;
+            rtn.TableName = ext.TableName;
+            rtn.ToInt = ext.ToInt;
+            rtn.ToString = ext.ToString;
+
+            return rtn;
+        }
+
     }
 }

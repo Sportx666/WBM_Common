@@ -1,4 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
+using System.Collections.Generic;
 using System.Text;
 using wbm_common.Utility;
 
@@ -23,12 +24,15 @@ namespace wbm_common.DataObjects
 
             public List<SqlParameter> ListSqlParameter { get; set; }
 
+            public List<int> ListID {  get; set; }
+
             public enum SearchModeType
             {
                 Undefined = 0,
                 SingleID = 1,
                 AllRecords = 2,
-                LongRunProcessHeaderID = 3
+                LongRunProcessHeaderID = 3,
+                ListID = 4
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
@@ -58,6 +62,15 @@ namespace wbm_common.DataObjects
                         ValidationErrors.Add(new Tuple<string, string>("LongRunProcessHeaderID", "LongRunProcessHeaderID must be specified."));
                     }
                 }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
+                    }
+                }
+
                 else
                 {
                     // Validate each field as required
@@ -92,6 +105,13 @@ namespace wbm_common.DataObjects
                 {
                     sb.Append(" AND StatusDescription like '%' + @StatusDescription + '%'");
                     ListSqlParameter.Add(new SqlParameter("@StatusDescription", StatusDescription));
+                }
+
+                if (DataObjectSQLGenerator.Date_FromTo("StatusDateTime", StatusDateTime, StatusDateTime, out generateSQL, out generateListParamater, "LongRunProcessStatus."))
+                {
+                    sb.Append(generateSQL);
+                    if (generateListParamater != null)
+                        ListSqlParameter.AddRange(generateListParamater);
                 }
 
                 SqlQuery = sb.ToString();

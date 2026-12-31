@@ -48,10 +48,25 @@ namespace wbm_common.DataObjects
             {
                 Undefined = 0,
                 SingleID = 1,
-                InvoiceID = 2
+                InvoiceID = 2,
+                ListID = 3
             }
 
-            public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public SearchModeType SearchMode { get; set; }
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -73,6 +88,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("InvoiceID", "InvoiceID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -317,6 +340,32 @@ namespace wbm_common.DataObjects
                 return _ListChangeTrackerData;
             }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CanInvoice = ext.CanInvoice;    
+            rtn.CompanyID = ext.CompanyID;
+            rtn.Description = ext.Description;
+            rtn.ExceptionFlag = ext.ExceptionFlag;
+            rtn.InvoiceDateTime = ext.InvoiceDateTime;
+            rtn.InvoiceExFuel = ext.InvoiceExFuel;
+            rtn.InvoiceExGST  = ext.InvoiceExGST;
+            rtn.InvoiceFuel = ext.InvoiceFuel;
+            rtn.InvoiceGST = ext.InvoiceGST;
+            rtn.InvoiceHeaderID = ext.InvoiceHeaderID;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.SiteID = ext.SiteID;
+            rtn.TransactionDateTime = ext.TransactionDateTime;
+            rtn.TransactionReference = ext.TransactionReference;
+            rtn.TransactionSourceID = ext.TransactionSourceID;
+            rtn.TransactionTypeID = ext.TransactionTypeID;
+
+            return rtn;
+        }
+
 
     }
 }

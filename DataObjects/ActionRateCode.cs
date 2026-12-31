@@ -30,10 +30,26 @@ namespace wbm_common.DataObjects
                 Undefined = 0,
                 SingleID = 1,
                 AllRecords = 2,
-                SingleOwner = 3
+                SingleOwner = 3,
+                ListID = 4
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -58,6 +74,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("Owner", "Single Owner must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -135,6 +159,13 @@ namespace wbm_common.DataObjects
                         ListSqlParameter.AddRange(generateListParamater);
                 }
 
+                if (DataObjectSQLGenerator.ListID(ListID, out generateSQL, out generateListParamater, "ActionRateCode."))
+                {
+                    sb.Append(generateSQL);
+                    if (generateListParamater != null)
+                        ListSqlParameter.AddRange(generateListParamater);
+                }
+
                 if (IsPriority.HasValue)
                 {
                     sb.Append(" AND ActionRateCode.IsPriority = @IsPriority");
@@ -196,11 +227,11 @@ namespace wbm_common.DataObjects
 
         public class dbRow : dbRowCreatedLast_Base
         {
-            [Range(1, int.MaxValue, ErrorMessage = "CompanyID is required")]
+            [Range(0, int.MaxValue, ErrorMessage = "CompanyID is required")]
             public int CompanyID { get; set; }
-            [Range(1, int.MaxValue, ErrorMessage = "OwnerID is required")]
+            [Range(0, int.MaxValue, ErrorMessage = "OwnerID is required")]
             public int OwnerID { get; set; }
-            [Range(1, int.MaxValue, ErrorMessage = "SiteID is required")]
+            [Range(0, int.MaxValue, ErrorMessage = "SiteID is required")]
             public int SiteID { get; set; }
             public bool? IsPriority { get; set; }
             [Range(1, int.MaxValue, ErrorMessage = "ActionTypeID is required")]
@@ -239,7 +270,7 @@ namespace wbm_common.DataObjects
             public List<dbRow> ListResult { get; set; }
         }
         [JsonIgnore]
-        public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "OwnerID", "SiteID", "ActionTypeID", "UnitTypeID",
+        public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "ActionTypeID", "UnitTypeID",
                 "StockRateCategoryID", "RateCollectionRateChargeCode", "WeightBreak", "LengthBreak" };
         private static List<ChangeTrackerData> _ListChangeTrackerData;
 
@@ -264,6 +295,25 @@ namespace wbm_common.DataObjects
                 }
                 return _ListChangeTrackerData;
             }
+        }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.ActionTypeID = ext.ActionTypeID;
+            rtn.CompanyID = ext.CompanyID;   
+            rtn.IsPriority = ext.IsPriority;
+            rtn.LengthBreak = ext.LengthBreak;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.RateCollectionRateChargeCode = ext.RateCollectionRateChargeCode;
+            rtn.SiteID = ext.SiteID;
+            rtn.StockRateCategoryID = ext.StockRateCategoryID;
+            rtn.UnitTypeID = ext.UnitTypeID;
+            rtn.WeightBreak = ext.WeightBreak;
+
+            return rtn;
         }
 
     }

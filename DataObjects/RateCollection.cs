@@ -33,10 +33,25 @@ namespace wbm_common.DataObjects
                 SingleID = 1,
                 SingleCompanyID = 3,
                 AllRecords = 2,
-                SingleRateCollectionDefnID = 4
+                SingleRateCollectionDefnID = 4,
+                ListID = 5
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -71,12 +86,19 @@ namespace wbm_common.DataObjects
                         ValidationErrors.Add(new Tuple<string, string>("RateCollectionDefnID", "Single RateCollectionDefnID must be specified."));
                     }
                 }
-
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
+                    }
+                }
                 else
                 {
                     // Validate each field as required
 
-                    if (DataObjectValidator.DateMinMax("DateOfChange", DateOfChange_from, DateOfChange_to, out ListLocalValidationErrors) == false)
+                    if (!DataObjectValidator.DateMinMax("DateOfChange", DateOfChange_from, DateOfChange_to, out ListLocalValidationErrors))
                     {
                         ValidationErrors.AddRange(ListLocalValidationErrors);
                     }
@@ -140,10 +162,23 @@ namespace wbm_common.DataObjects
                         ListSqlParameter.AddRange(generateListParamater);
                 }
 
+                if (DataObjectSQLGenerator.ListRateCollectionDefnID(ListRateCollectionDefnID, out generateSQL, out generateListParamater, "RateCollection."))
+                {
+                    sb.Append(generateSQL);
+                    if (generateListParamater != null)
+                        ListSqlParameter.AddRange(generateListParamater);
+                }
+
                 if (!string.IsNullOrEmpty(Description))
                 {
                     sb.Append(" AND RateCollection.Description like '%' + @Description + '%'");
                     ListSqlParameter.Add(new SqlParameter("@Description", Description));
+                }
+
+                if (!string.IsNullOrEmpty(RateChargeCode))
+                {
+                    sb.Append(" AND RateCollection.RateChargeCode like '%' + @RateChargeCode + '%'");
+                    ListSqlParameter.Add(new SqlParameter("@RateChargeCode", RateChargeCode));
                 }
 
                 if (DataObjectSQLGenerator.Date_FromTo("DateOfChange", DateOfChange_from, DateOfChange_to, out generateSQL, out generateListParamater, "RateCollection."))
@@ -238,6 +273,24 @@ namespace wbm_common.DataObjects
                 }
                 return _ListChangeTrackerData;
             }
+        }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CompanyID = ext.CompanyID;  
+            rtn.DateOfChange = ext.DateOfChange;
+            rtn.Description = ext.Description;
+            rtn.NewRateCodeID = ext.NewRateCodeID;
+            rtn.RateChargeCode = ext.RateChargeCode;
+            rtn.RateCodeID = ext.RateCodeID;
+            rtn.RateCollectionDefnID = ext.RateCollectionDefnID;
+            rtn.RateFunctionID = ext.RateFunctionID;
+            rtn.SecondarySort = ext.SecondarySort;
+
+            return rtn;
         }
 
     }

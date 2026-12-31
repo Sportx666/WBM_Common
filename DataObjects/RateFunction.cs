@@ -14,6 +14,8 @@ namespace wbm_common.DataObjects
 
             public string Description { get; set; }
 
+            public string UnitOfMeasure { get; set; }
+
             public Boolean? CanHaveMultiple { get; set; }
 
             public enum SearchModeType
@@ -21,9 +23,24 @@ namespace wbm_common.DataObjects
                 Undefined = 0,
                 SingleID = 1,
                 AllRecords = 2,
+                ListID = 3
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -40,6 +57,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("ID", "Single ID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -76,19 +101,26 @@ namespace wbm_common.DataObjects
 
                 if (!string.IsNullOrEmpty(PublicID))
                 {
-                    sb.Append(" AND PublicID like '%' + @PublicID + '%'");
+                    sb.Append(" AND RateFunction.PublicID like '%' + @PublicID + '%'");
                     ListSqlParameter.Add(new SqlParameter("@PublicID", PublicID));
                 }
 
                 if (!string.IsNullOrEmpty(Description))
                 {
-                    sb.Append(" AND Description like '%' + @Description + '%'");
+                    sb.Append(" AND RateFunction.Description like '%' + @Description + '%'");
                     ListSqlParameter.Add(new SqlParameter("@Description", Description));
                 }
 
+                if (!string.IsNullOrEmpty(UnitOfMeasure))
+                {
+                    sb.Append(" AND RateFunction.UnitOfMeasure like '%' + @UnitOfMeasure + '%'");
+                    ListSqlParameter.Add(new SqlParameter("@UnitOfMeasure", UnitOfMeasure));
+                }
+
+
                 if (CanHaveMultiple.HasValue)
                 {
-                    sb.Append(" AND CanHaveMultiple = @CanHaveMultiple");
+                    sb.Append(" AND RateFunction.CanHaveMultiple = @CanHaveMultiple");
                     ListSqlParameter.Add(new SqlParameter("@CanHaveMultiple", CanHaveMultiple.Value));
                 }
 
@@ -111,6 +143,11 @@ namespace wbm_common.DataObjects
             public string PublicID { get; set; }
             [Required(AllowEmptyStrings = false, ErrorMessage = "Description is required")]
             public string Description { get; set; }
+
+            [Required(AllowEmptyStrings = false, ErrorMessage = "Unit Of Measure is required")]
+            public string UnitOfMeasure { get; set; }
+
+
             public int SortOrder { get; set; }
             [Required(ErrorMessage = "CanHaveMultiple is required")]
             public Boolean CanHaveMultiple { get; set; }
@@ -129,7 +166,7 @@ namespace wbm_common.DataObjects
             public List<dbRow> ListResult { get; set; }
         }
         [JsonIgnore]
-        public static readonly List<string> MyRequiredList = new List<string> { "PublicID", "CanHaveMultiple", "Description" };
+        public static readonly List<string> MyRequiredList = new List<string> { "PublicID", "CanHaveMultiple", "Description", "UnitOfMeasure" };
         private static List<ChangeTrackerData> _ListChangeTrackerData;
 
         public static List<ChangeTrackerData> ListChangeTrackerData
@@ -143,12 +180,24 @@ namespace wbm_common.DataObjects
                         new ChangeTrackerData("CompanyID", "Company ID"),
                         new ChangeTrackerData("PublicID", "Public ID"),
                         new ChangeTrackerData("Description", "Description"),
+                        new ChangeTrackerData("UnitOfMeasure", "UnitOfMeasure"),
                         new ChangeTrackerData("CanHaveMultiple", "Can Have Multiple"),
                         new ChangeTrackerData("SortOrder", "Sort Order")
                     };
                 }
                 return _ListChangeTrackerData;
             }
+        }
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.Description = ext.Description;
+            rtn.PublicID = ext.PublicID;
+            rtn.SortOrder = ext.SortOrder;
+
+            return rtn;
         }
 
     }

@@ -24,9 +24,24 @@ namespace wbm_common.DataObjects
                 SingleID = 1,
                 SingleSite = 2,
                 AllRecords = 3,
+                ListID = 4
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -51,6 +66,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("SiteID", "Single Site ID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -105,7 +128,7 @@ namespace wbm_common.DataObjects
 
                 if (!string.IsNullOrEmpty(OrderPriority))
                 {
-                    sb.Append(" AND OrderPriority like '%' + @OrderPriority + '%'");
+                    sb.Append(" AND PriorityOrder.OrderPriority like '%' + @OrderPriority + '%'");
                     ListSqlParameter.Add(new SqlParameter("@OrderPriority", OrderPriority));
                 }
 
@@ -133,15 +156,15 @@ namespace wbm_common.DataObjects
             public int SiteID { get; set; }
             public string OrderPriority { get; set; }
 
-            [NotMapped]
-            public string Company_ShortName { get; set; }
+        }
 
-            [NotMapped]
-            public string Owner_Name { get; set; }
+        public class dbRowExtended : dbRow 
+        {
+            public string? Company_ShortName { get; set; }
 
-            [NotMapped]
-            public string Site_PublicID { get; set; }
+            public string? Owner_Name { get; set; }
 
+            public string? Site_PublicID { get; set; }
 
         }
 
@@ -170,5 +193,19 @@ namespace wbm_common.DataObjects
                 return _ListChangeTrackerData;
             }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CompanyID = ext.CompanyID;
+            rtn.OrderPriority = ext.OrderPriority;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.SiteID = ext.SiteID;
+
+            return rtn;
+        }
+
     }
 }

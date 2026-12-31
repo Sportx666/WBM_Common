@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Reflection;
 
 namespace wbm_common.DataObjects
 {
@@ -24,6 +25,17 @@ namespace wbm_common.DataObjects
 
         public System.Boolean DeletedFlag { get; set; }
 
+        public static HigherClass CastExtendedAsdbRow<HigherClass>(HigherClass ext, HigherClass rtn)
+        {
+            foreach(string PropInfoName in new List<string> { "ID", "CreatedDateTime", "CreatedMethod", "CreatedUserID"
+                , "DeletedFlag", "LastAmendedDateTime", "LastAmendedMethod", "LastAmendedUserID", "TemporaryID"})
+            {
+                PropertyInfo info = rtn.GetType().GetProperty(PropInfoName);
+                info.SetValue(rtn, info.GetValue(ext));
+            }
+
+            return rtn;
+        }
 
 
         #region Overrides

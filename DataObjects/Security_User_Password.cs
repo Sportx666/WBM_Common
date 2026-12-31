@@ -28,5 +28,17 @@
         {
             public List<dbRow> ListResult { get; set; }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.Password = ext.Password;
+            rtn.UserID = ext.UserID;
+
+            return rtn;
+        }
+
     }
 }

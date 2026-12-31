@@ -20,15 +20,31 @@ namespace wbm_common.DataObjects
 
             public DateTime? DateOfChange_from { get; set; }
             public DateTime? DateOfChange_to { get; set; }
+            public bool? ApplyFuelLevy { get; set; }
 
             public enum SearchModeType
             {
                 Undefined = 0,
                 SingleID = 1,
                 AllRecords = 2,
+                ListID = 3
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -47,11 +63,19 @@ namespace wbm_common.DataObjects
                         ValidationErrors.Add(new Tuple<string, string>("ID", "Single ID must be specified."));
                     }
                 }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
+                    }
+                }
                 else
                 {
                     // Validate each field as required
 
-                    if (DataObjectValidator.DateMinMax("DateOfChange", DateOfChange_from, DateOfChange_to, out ListLocalValidationErrors) == false)
+                    if (!DataObjectValidator.DateMinMax("DateOfChange", DateOfChange_from, DateOfChange_to, out ListLocalValidationErrors))
                     {
                         ValidationErrors.AddRange(ListLocalValidationErrors);
                     }
@@ -94,13 +118,13 @@ namespace wbm_common.DataObjects
 
                 if (!string.IsNullOrEmpty(RateCode))
                 {
-                    sb.Append(" AND RateCode like '%' + @RateCode + '%'");
+                    sb.Append(" AND RateCode.RateCode like '%' + @RateCode + '%'");
                     ListSqlParameter.Add(new SqlParameter("@RateCode", RateCode));
                 }
 
                 if (!string.IsNullOrEmpty(Description))
                 {
-                    sb.Append(" AND Description like '%' + @Description + '%'");
+                    sb.Append(" AND RateCode.Description like '%' + @Description + '%'");
                     ListSqlParameter.Add(new SqlParameter("@Description", Description));
                 }
 
@@ -109,6 +133,12 @@ namespace wbm_common.DataObjects
                     sb.Append(generateSQL);
                     if (generateListParamater != null)
                         ListSqlParameter.AddRange(generateListParamater);
+                }
+
+                if (ApplyFuelLevy.HasValue)
+                {
+                    sb.Append(" AND RateCode.ApplyFuelLevy = @ApplyFuelLevy ");
+                    ListSqlParameter.Add(new SqlParameter("@ApplyFuelLevy", (ApplyFuelLevy.Value ? 1 : 0)));
                 }
 
                 if (BaseGenerateSqlQuery("RateCode", out generateSQL, out generateListParamater))
@@ -147,6 +177,8 @@ namespace wbm_common.DataObjects
             public Decimal NewBasic { get; set; }
             [Range(0, int.MaxValue, ErrorMessage = "NewIncludedUnits is required")]
             public int NewIncludedUnits { get; set; }
+            [Required(ErrorMessage = "ApplyFuelLevy is required")]
+            public Boolean ApplyFuelLevy { get; set; }
         }
 
         public class dbRowExtended : dbRow
@@ -164,7 +196,7 @@ namespace wbm_common.DataObjects
         }
         [JsonIgnore]
         public static readonly List<string> MyRequiredList = new List<string> { "RateCode", "RateType", "Description", "MinimumCharge"
-                , "Basic", "IncludedUnits", "NewMinimumCharge", "NewBasic", "NewIncludedUnits" };
+                , "Basic", "IncludedUnits", "NewMinimumCharge", "NewBasic", "NewIncludedUnits", "ApplyFuelLevy" };
         private static List<ChangeTrackerData> _ListChangeTrackerData;
 
         public static List<ChangeTrackerData> ListChangeTrackerData
@@ -184,12 +216,33 @@ namespace wbm_common.DataObjects
                         new ChangeTrackerData("DateOfChange", "Date Of Change"),
                         new ChangeTrackerData("NewMinimumCharge", "New Minimum Charge", true),
                         new ChangeTrackerData("NewBasic", "New Basic", true),
-                        new ChangeTrackerData("NewIncludedUnits", "New Included Units")
+                        new ChangeTrackerData("NewIncludedUnits", "New Included Units"),
+                        new ChangeTrackerData("ApplyFuelLevy", "Apply Fuel Levy")
                     };
                 }
                 return _ListChangeTrackerData;
             }
         }
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.Basic = ext.Basic;
+            rtn.DateOfChange = ext.DateOfChange;
+            rtn.Description = ext.Description;
+            rtn.IncludedUnits = ext.IncludedUnits;
+            rtn.MinimumCharge = ext.MinimumCharge;
+            rtn.NewBasic = ext.NewBasic;
+            rtn.NewIncludedUnits = ext.NewIncludedUnits;    
+            rtn.NewMinimumCharge = ext.NewMinimumCharge;
+            rtn.RateCode = ext.RateCode;
+            rtn.RateType = ext.RateType;
+            rtn.ApplyFuelLevy = ext.ApplyFuelLevy;
+
+            return rtn;
+        }
+
 
     }
 }

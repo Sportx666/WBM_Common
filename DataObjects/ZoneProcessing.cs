@@ -21,13 +21,8 @@ namespace wbm_common.DataObjects
 
             public string Description { get; set; }
 
-            public Boolean? IsPickFace { get; set; }
+            public List<int> ListZoneTypeID { get; set; }
 
-            public Boolean? IsReserve { get; set; }
-
-            public Boolean? IsCartonConsolidation { get; set; }
-
-            public Boolean? IsReceiving { get; set; }
 
             public enum SearchModeType
             {
@@ -36,10 +31,40 @@ namespace wbm_common.DataObjects
                 SingleSiteID = 2,
                 SingleCompanyID = 3,
                 AllRecords = 4,
-                SiteZoneNumber = 5
+                SiteZoneNumber = 5,
+                ListID = 6
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else if (string.IsNullOrEmpty(ZoneNumber) && string.IsNullOrEmpty(Description))
+                {
+
+                    if (ListSiteID != null && ListSiteID.Count == 1)
+                    {
+                        SearchMode = SearchModeType.SingleSiteID;
+                    }
+                    else if (ListCompanyID != null && ListCompanyID.Count == 1)
+                    {
+                        SearchMode = SearchModeType.SingleCompanyID;
+                    }
+                    else
+                        SearchMode = SearchModeType.AllRecords;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
+
 
             public System.Boolean IsValid()
             {
@@ -85,6 +110,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("ZoneNumber", "ZoneNumber must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -143,34 +176,17 @@ namespace wbm_common.DataObjects
                     ListSqlParameter.Add(new SqlParameter("@ZoneNumber", ZoneNumber));
                 }
 
-                if(IsPickFace.HasValue)
-                {
-                    sb.Append(" AND ZoneProcessing.IsPickFace = @IsPickFace");
-                    ListSqlParameter.Add(new SqlParameter("@IsPickFace", IsPickFace.Value));
-                }
-
-                if (IsReserve.HasValue)
-                {
-                    sb.Append(" AND ZoneProcessing.IsReserve = @IsReserve");
-                    ListSqlParameter.Add(new SqlParameter("@IsReserve", IsReserve.Value));
-                }
-
-                if (IsCartonConsolidation.HasValue)
-                {
-                    sb.Append(" AND ZoneProcessing.IsCartonConsolidation = @IsCartonConsolidation");
-                    ListSqlParameter.Add(new SqlParameter("@IsCartonConsolidation", IsCartonConsolidation.Value));
-                }
-
-                if (IsReceiving.HasValue)
-                {
-                    sb.Append(" AND ZoneProcessing.IsReceiving = @IsReceiving");
-                    ListSqlParameter.Add(new SqlParameter("@IsReceiving", IsReceiving.Value));
-                }
-
                 if (!string.IsNullOrEmpty(Description))
                 {
                     sb.Append(" AND ZoneProcessing.Description like '%' + @Description + '%'");
                     ListSqlParameter.Add(new SqlParameter("@Desciption", Description));
+                }
+
+                if (DataObjectSQLGenerator.ListZoneTypeID(ListZoneTypeID, out generateSQL, out generateListParamater, "ZoneProcessing."))
+                {
+                    sb.Append(generateSQL);
+                    if (generateListParamater != null)
+                        ListSqlParameter.AddRange(generateListParamater);
                 }
 
                 if (BaseGenerateSqlQuery("ZoneProcessing",out generateSQL, out generateListParamater))
@@ -195,15 +211,10 @@ namespace wbm_common.DataObjects
             [Required(AllowEmptyStrings = false, ErrorMessage = "ZoneNumber is required")]
             public string ZoneNumber { get; set; }
             [Required(AllowEmptyStrings = false, ErrorMessage = "Description is required")]
+
+            [Range(1, int.MaxValue, ErrorMessage = "ZoneTypeID is required")]
+            public int ZoneTypeID { get; set; }
             public string Description { get; set; }
-            [Required(AllowEmptyStrings = false, ErrorMessage = "IsPickFace is required")]
-            public Boolean IsPickFace { get; set; }
-            [Required(AllowEmptyStrings = false, ErrorMessage = "IsReserve is required")]
-            public Boolean IsReserve { get; set; }
-            [Required(AllowEmptyStrings = false, ErrorMessage = "IsCartonConsolidation is required")]
-            public Boolean IsCartonConsolidation { get; set; }
-            [Required(AllowEmptyStrings = false, ErrorMessage = "IsReceiving is required")]
-            public Boolean IsReceiving { get; set; }
         }
 
         public class dbRowExtended : dbRow
@@ -211,6 +222,8 @@ namespace wbm_common.DataObjects
             public string? Company_ShortName { get; set; }
             public string? Site_PublicID { get; set; }
             public string? Created_UserPublicID { get; set; }
+
+            public string? ZoneType_PublicID { get; set; }
 
         }
 
@@ -222,7 +235,7 @@ namespace wbm_common.DataObjects
         }
         [JsonIgnore]
         public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "SiteID", "ZoneNumber", "Description"
-                , "IsPickFace", "IsReserve", "IsCartonConsolidation", "IsReceiving" };
+                , "ZoneTypeID"};
         private static List<ChangeTrackerData> _ListChangeTrackerData;
 
         public static List<ChangeTrackerData> ListChangeTrackerData
@@ -237,15 +250,27 @@ namespace wbm_common.DataObjects
                         new ChangeTrackerData("SiteID", "Site ID"),
                         new ChangeTrackerData("ZoneNumber", "Zone Number"),
                         new ChangeTrackerData("Description", "Description"),
-                        new ChangeTrackerData("IsPickFace", "Is Pick Face"),
-                        new ChangeTrackerData("IsReserve", "Is Reserve"),
-                        new ChangeTrackerData("IsCartonConsolidation", "Is Carton Consolidation"),
-                        new ChangeTrackerData("IsReceiving", "Is Receiving")
+                        new ChangeTrackerData("ZoneTypeID", "Zone Type")
                     };
                 }
                 return _ListChangeTrackerData;
             }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CompanyID = ext.CompanyID;
+            rtn.Description = ext.Description;
+            rtn.SiteID  = ext.SiteID;
+            rtn.ZoneNumber = ext.ZoneNumber;
+            rtn.ZoneTypeID = ext.ZoneTypeID;
+
+            return rtn;
+        }
+
 
     }
 }

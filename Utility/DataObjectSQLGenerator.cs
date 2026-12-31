@@ -22,7 +22,6 @@ namespace wbm_common.Utility
             return true;
         }
 
-
         public static bool Decimal_MinMax(string DataName, Decimal? dec_min, Decimal? dec_max, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -130,7 +129,6 @@ namespace wbm_common.Utility
 
             return true;
         }
-
 
         public static bool ListCarrierID(List<int> ListCarrierID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
@@ -317,7 +315,6 @@ namespace wbm_common.Utility
             return true;
         }
 
-
         public static bool ListCompanyID(List<int> ListCompanyID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -429,7 +426,6 @@ namespace wbm_common.Utility
             return true;
         }
 
-
         public static bool ListInvoiceCycleID(List<int> ListInvoiceCycleID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -503,6 +499,7 @@ namespace wbm_common.Utility
 
             return true;
         }
+        
         public static bool ListInvoiceNumber(List<int> InvoiceNumber, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -539,6 +536,7 @@ namespace wbm_common.Utility
 
             return true;
         }
+        
         public static bool ListInvoicePrefix(List<string> ListInvoicePrefix, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -571,6 +569,43 @@ namespace wbm_common.Utility
                 }
                 sb.Append(string.Join(" OR ", builingstr));
                 sb.Append(" )");
+
+                SQLStatement = sb.ToString();
+            }
+
+            return true;
+        }
+
+        public static bool ListInvoiceReportGroupDefnID(List<int> InvoiceReportGroupDefnID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
+        {
+            SQLStatement = null;
+            ListSqlParameter = null;
+            if (InvoiceReportGroupDefnID == null || InvoiceReportGroupDefnID.Count == 0)
+            {
+                // No InvoiceReportGroupDefnIDs provided
+                return false;
+            }
+
+            if (InvoiceReportGroupDefnID.Count == 1)
+            {
+                SQLStatement = $" AND {prefix}InvoiceReportGroupDefnID = @InvoiceReportGroupDefnID";
+
+                ListSqlParameter = new List<SqlParameter>
+                {
+                    new SqlParameter("@InvoiceReportGroupDefnID", InvoiceReportGroupDefnID[0])
+                };
+            }
+            else
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.Append($" AND {prefix}InvoiceReportGroupDefnID IN (");
+                string csep = "";
+                for (int cnt = 0; cnt < InvoiceReportGroupDefnID.Count; cnt++)
+                {
+                    sb.Append(csep + InvoiceReportGroupDefnID[cnt]);
+                    csep = ",";
+                }
+                sb.Append(")");
 
                 SQLStatement = sb.ToString();
             }
@@ -614,7 +649,6 @@ namespace wbm_common.Utility
 
             return true;
         }
-
 
         public static bool ListPalletStorageTypeID(List<int> ListPalletStorageTypeID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
@@ -690,7 +724,6 @@ namespace wbm_common.Utility
             return true;
         }
 
-
         public static bool ListProcessID(List<int> ListProcessID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -728,7 +761,6 @@ namespace wbm_common.Utility
             return true;
         }
 
-
         public static bool ListPurchaseOrderHeaderID(List<int> ListPurchaseOrderHeaderID, out string SQLStatement, out List<SqlParameter> ListSqlParameter)
         {
             SQLStatement = null;
@@ -765,7 +797,6 @@ namespace wbm_common.Utility
 
             return true;
         }
-
 
         public static bool ListNoteTypeID(List<int> ListNoteTypeID, out string SQLStatement, out List<SqlParameter> ListSqlParameter)
         {
@@ -841,6 +872,43 @@ namespace wbm_common.Utility
             return true;
         }
 
+        public static bool ListOrderHeaderID(List<int> ListOrderHeaderID, out string SQLStatement, out List<SqlParameter> ListSqlParameter)
+        {
+            SQLStatement = null;
+            ListSqlParameter = null;
+            if (ListOrderHeaderID == null || ListOrderHeaderID.Count == 0)
+            {
+                // No InvoiceCycleIDs provided
+                return false;
+            }
+
+            if (ListOrderHeaderID.Count == 1)
+            {
+                SQLStatement = " AND OrderHeaderID = @OrderHeaderID";
+
+                ListSqlParameter = new List<SqlParameter>
+                {
+                    new SqlParameter("@OrderHeaderID", ListOrderHeaderID[0])
+                };
+            }
+            else
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.Append(" AND OrderHeader IN (");
+                string csep = "";
+                for (int cnt = 0; cnt < ListOrderHeaderID.Count; cnt++)
+                {
+                    sb.Append(csep + ListOrderHeaderID[cnt]);
+                    csep = ",";
+                }
+                sb.Append(")");
+
+                SQLStatement = sb.ToString();
+            }
+
+            return true;
+        }
+
         public static bool ListRateID(List<int> ListRateID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -877,7 +945,6 @@ namespace wbm_common.Utility
 
             return true;
         }
-
 
         public static bool ListRateCodeID(List<int> ListRateCodeID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
@@ -953,33 +1020,33 @@ namespace wbm_common.Utility
             return true;
         }
 
-        public static bool ListOrderHeaderID(List<int> ListOrderHeaderID, out string SQLStatement, out List<SqlParameter> ListSqlParameter)
+        public static bool ListRateCollectionDefnID(List<int> ListRateCollectionDefnID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
             ListSqlParameter = null;
-            if (ListOrderHeaderID == null || ListOrderHeaderID.Count == 0)
+            if (ListRateCollectionDefnID == null || ListRateCollectionDefnID.Count == 0)
             {
-                // No InvoiceCycleIDs provided
+                // No RateIDs provided
                 return false;
             }
 
-            if (ListOrderHeaderID.Count == 1)
+            if (ListRateCollectionDefnID.Count == 1)
             {
-                SQLStatement = " AND OrderHeaderID = @OrderHeaderID";
+                SQLStatement = $" AND {prefix}RateCollectionDefnID = @RateCollectionDefnID";
 
                 ListSqlParameter = new List<SqlParameter>
                 {
-                    new SqlParameter("@OrderHeaderID", ListOrderHeaderID[0])
+                    new SqlParameter("@RateCollectionDefnID", ListRateCollectionDefnID[0])
                 };
             }
             else
             {
                 StringBuilder sb = new StringBuilder();
-                sb.Append(" AND OrderHeader IN (");
+                sb.Append($" AND {prefix}RateCollectionDefnID IN (");
                 string csep = "";
-                for (int cnt = 0; cnt < ListOrderHeaderID.Count; cnt++)
+                for (int cnt = 0; cnt < ListRateCollectionDefnID.Count; cnt++)
                 {
-                    sb.Append(csep + ListOrderHeaderID[cnt]);
+                    sb.Append(csep + ListRateCollectionDefnID[cnt]);
                     csep = ",";
                 }
                 sb.Append(")");
@@ -989,7 +1056,6 @@ namespace wbm_common.Utility
 
             return true;
         }
-
 
         public static bool ListRateTypeID(List<int> ListRateTypeID, out string SQLStatement, out List<SqlParameter> ListSqlParameter)
         {
@@ -1064,7 +1130,6 @@ namespace wbm_common.Utility
 
             return true;
         }
-
 
         public static bool ListStatusID(List<int> ListStatusID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
@@ -1177,7 +1242,6 @@ namespace wbm_common.Utility
             return true;
         }
 
-
         public static bool ListStockRateCategoryID(List<int> ListStockRateCategoryID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -1251,7 +1315,6 @@ namespace wbm_common.Utility
 
             return true;
         }
-
 
         public static bool ListSourceID(List<int> ListSourceID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
@@ -1364,7 +1427,6 @@ namespace wbm_common.Utility
             return true;
         }
 
-
         public static bool ListTransactionExceptionTypeID(List<int> ListTransactionExceptionTypeID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -1401,7 +1463,6 @@ namespace wbm_common.Utility
 
             return true;
         }
-
 
         public static bool ListTransactionHeaderID(List<int> ListTransactionHeaderID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
@@ -1588,7 +1649,6 @@ namespace wbm_common.Utility
             return true;
         }
 
-
         public static bool ListUnitTypeID(List<int> ListUnitTypeID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
@@ -1626,6 +1686,78 @@ namespace wbm_common.Utility
             return true;
         }
 
+        public static bool ListZoneTypeID(List<int> ListZoneTypeID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
+        {
+            SQLStatement = null;
+            ListSqlParameter = null;
+            if (ListZoneTypeID == null || ListZoneTypeID.Count == 0)
+            {
+                // No ZoneTypeIDs provided
+                return false;
+            }
 
+            if (ListZoneTypeID.Count == 1)
+            {
+                SQLStatement = $" AND {prefix}ZoneTypeID = @ZoneTypeID";
+
+                ListSqlParameter = new List<SqlParameter>
+                {
+                    new SqlParameter("@ZoneTypeID", ListZoneTypeID[0])
+                };
+            }
+            else
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.Append($" AND {prefix}ZoneTypeID IN (");
+                string csep = "";
+                for (int cnt = 0; cnt < ListZoneTypeID.Count; cnt++)
+                {
+                    sb.Append(csep + ListZoneTypeID[cnt]);
+                    csep = ",";
+                }
+                sb.Append(")");
+
+                SQLStatement = sb.ToString();
+            }
+
+            return true;
+        }
+
+        public static bool ListIntID(string varName, List<int> ListIntID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
+        {
+            SQLStatement = null;
+            ListSqlParameter = null;
+            if (ListIntID == null || ListIntID.Count == 0)
+            {
+                // No IntIDs provided
+                return false;
+            }
+
+            if (ListIntID.Count == 1)
+            {
+                SQLStatement = $" AND {prefix}{varName} = @{varName}";
+
+                ListSqlParameter = new List<SqlParameter>
+                {
+                    new SqlParameter("@" + varName, ListIntID[0])
+                };
+            }
+            else
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.Append($" AND {prefix}{varName} IN (");
+                string csep = "";
+                for (int cnt = 0; cnt < ListIntID.Count; cnt++)
+                {
+                    sb.Append(csep + ListIntID[cnt]);
+                    csep = ",";
+                }
+                sb.Append(")");
+
+                SQLStatement = sb.ToString();
+            }
+
+            return true;
+        }
     }
 }

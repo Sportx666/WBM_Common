@@ -20,9 +20,20 @@ namespace wbm_common.DataObjects
             public Boolean? Active { get; set; }
             public enum SearchModeType
             {
-                AllRecords = 2
+                AllRecords = 2,
+                ListID = 3
             }
-            public SearchModeType SearchMode { get; set; } = SearchModeType.AllRecords;
+            public SearchModeType SearchMode { get; set; }
+            public void SetSearchMode()
+            {
+                if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.AllRecords;
+            }
+
         }
 
         public class dbRow : dbRowCreatedLast_Base
@@ -52,5 +63,21 @@ namespace wbm_common.DataObjects
         {
             public List<dbRow> ListResult { get; set; }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.PublicID = ext.PublicID;
+            rtn.EmailAddress = ext.EmailAddress;
+            rtn.Active = ext.Active;
+            rtn.Firstname = ext.Firstname;
+            rtn.StartCompany = ext.StartCompany;
+            rtn.Surname = ext.Surname;
+
+            return rtn;
+        }
+
     }
 }

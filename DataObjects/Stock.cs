@@ -46,9 +46,19 @@ namespace wbm_common.DataObjects
 
             public List<int> ListStockRateCategoryID { get; set; }
 
+            public List<int> ListStockTypeID { get; set; }
+
             public int? ItemsPerPallet_min { get; set; }
 
             public int? ItemsPerPallet_max { get; set; }
+
+            public int? ItemsPerCarton_min { get; set; }
+
+            public int? ItemsPerCarton_max { get; set; }
+
+            public int? ItemsPerInner_min { get; set; }
+
+            public int? ItemsPerInner_max { get; set; }
 
             public string Paperless_KeyID { get; set; }
 
@@ -64,7 +74,21 @@ namespace wbm_common.DataObjects
                 ListID = 7
             }
 
-            public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public SearchModeType SearchMode { get; set; } 
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -132,27 +156,39 @@ namespace wbm_common.DataObjects
                 {
                     // Validate each field as required
 
-                    if (DataObjectValidator.DecimalMinMax("Length", Length_min, Length_max, out ListLocalValidationErrors) == false)
+                    if (!DataObjectValidator.DecimalMinMax("Length", Length_min, Length_max, out ListLocalValidationErrors))
                     {
                         rtnVal = false;
                         ValidationErrors.AddRange(ListLocalValidationErrors);
                     }
-                    if (DataObjectValidator.DecimalMinMax("Width", Width_min, Width_max, out ListLocalValidationErrors) == false)
+                    if (!DataObjectValidator.DecimalMinMax("Width", Width_min, Width_max, out ListLocalValidationErrors))
                     {
                         rtnVal = false;
                         ValidationErrors.AddRange(ListLocalValidationErrors);
                     }
-                    if (DataObjectValidator.DecimalMinMax("Height", Height_min, Height_max, out ListLocalValidationErrors) == false)
+                    if (!DataObjectValidator.DecimalMinMax("Height", Height_min, Height_max, out ListLocalValidationErrors))
                     {
                         rtnVal = false;
                         ValidationErrors.AddRange(ListLocalValidationErrors);
                     }
-                    if (DataObjectValidator.DecimalMinMax("Weight", Weight_min, Weight_max, out ListLocalValidationErrors) == false)
+                    if (!DataObjectValidator.DecimalMinMax("Weight", Weight_min, Weight_max, out ListLocalValidationErrors))
                     {
                         rtnVal = false;
                         ValidationErrors.AddRange(ListLocalValidationErrors);
                     }
-                    if (DataObjectValidator.IntMinMax("ItemsPerPallet", ItemsPerPallet_min, ItemsPerPallet_max, out ListLocalValidationErrors) == false)
+                    if (!DataObjectValidator.IntMinMax("ItemsPerPallet", ItemsPerPallet_min, ItemsPerPallet_max, out ListLocalValidationErrors))
+                    {
+                        rtnVal = false;
+                        ValidationErrors.AddRange(ListLocalValidationErrors);
+                    }
+
+                    if (!DataObjectValidator.IntMinMax("ItemsPerCarton", ItemsPerCarton_min, ItemsPerCarton_max, out ListLocalValidationErrors))
+                    {
+                        rtnVal = false;
+                        ValidationErrors.AddRange(ListLocalValidationErrors);
+                    }
+
+                    if (!DataObjectValidator.IntMinMax("ItemsPerInner", ItemsPerInner_min, ItemsPerInner_max, out ListLocalValidationErrors))
                     {
                         rtnVal = false;
                         ValidationErrors.AddRange(ListLocalValidationErrors);
@@ -184,7 +220,8 @@ namespace wbm_common.DataObjects
                             ProcessCategory.PublicID AS CategoryID_PublicID,
                             StockRateCategory.PublicID AS StockRateCategory_PublicID,
                             PalletStorageType.PublicID AS PalletStorageType_PublicID,
-                            Security_User.PublicID as Created_UserPublicID
+                            Security_User.PublicID as Created_UserPublicID,
+                            StockType.PublicID as StockType_PublicID
                     FROM Stock 
                         LEFT JOIN Site ON Stock.SiteID = Site.ID
                         LEFT JOIN Company ON Stock.CompanyID = Company.ID
@@ -193,6 +230,7 @@ namespace wbm_common.DataObjects
                         LEFT JOIN StockRateCategory ON Stock.StockRateCategoryID = StockRateCategory.ID
                         LEFT JOIN PalletStorageType ON Stock.PalletStorageTypeID = PalletStorageType.ID
                         LEFT JOIN Security_User on Stock.CreatedUserID = Security_User.ID
+                        LEFT JOIN StockType on Stock.StockTypeID = StockType.ID
                     WHERE 1=1");
 
                 string generateSQL = null;
@@ -294,6 +332,19 @@ namespace wbm_common.DataObjects
                         ListSqlParameter.AddRange(generateListParamater);
                 }
 
+                if (DataObjectSQLGenerator.Int_MinMax("ItemsPerCarton", ItemsPerCarton_min, ItemsPerCarton_max, out generateSQL, out generateListParamater, "Stock."))
+                {
+                    sb.Append(generateSQL);
+                    if (generateListParamater != null)
+                        ListSqlParameter.AddRange(generateListParamater);
+                }
+
+                if (DataObjectSQLGenerator.Int_MinMax("ItemsPerInner", ItemsPerInner_min, ItemsPerInner_max, out generateSQL, out generateListParamater, "Stock."))
+                {
+                    sb.Append(generateSQL);
+                    if (generateListParamater != null)
+                        ListSqlParameter.AddRange(generateListParamater);
+                }
 
                 if (!string.IsNullOrEmpty(Paperless_KeyID))
                 {
@@ -349,6 +400,15 @@ namespace wbm_common.DataObjects
             public bool LayerPickEligible { get; set; }
 
             public string Paperless_KeyID { get; set; }
+
+            [Range(0, int.MaxValue, ErrorMessage = "ItemsPerCarton is required")]
+            public int ItemsPerCarton {  get; set; }
+
+            [Range(0, int.MaxValue, ErrorMessage = "ItemsPerInner is required")]
+            public int ItemsPerInner { get; set; }
+
+            [Range(0, int.MaxValue, ErrorMessage = "StockTypeID is required")]
+            public int StockTypeID { get; set; }
         }
 
         public class dbRowExtended : dbRow
@@ -359,6 +419,8 @@ namespace wbm_common.DataObjects
             public string? CategoryID_PublicID { get; set; }
             public string? StockRateCategory_PublicID { get; set; }
             public string? PalletStorageType_PublicID { get; set; }
+
+            public string? StockType_PublicID { get; set; }
 
             public string? Created_UserPublicID { get; set; }
            // public string? LastAmended_UserPublicID { get; set; }
@@ -374,7 +436,8 @@ namespace wbm_common.DataObjects
         [JsonIgnore]
         public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "SiteID", "OwnerID", "ProductCode"
                 , "Description", "CategoryID", "Length", "Width", "Height", "Weight"
-                , "PalletStorageTypeID", "StockRateCategoryID", "ItemsPerPallet", "ItemsPerLayer", "LayerPickEligible" };
+                , "PalletStorageTypeID", "StockRateCategoryID", "ItemsPerPallet", "ItemsPerLayer", "LayerPickEligible", 
+            "ItemsPerCarton", "ItemsPerInner","StockTypeID" };
         private static List<ChangeTrackerData> _ListChangeTrackerData;
 
         public static List<ChangeTrackerData> ListChangeTrackerData
@@ -399,12 +462,48 @@ namespace wbm_common.DataObjects
                         new ChangeTrackerData("StockRateCategoryID", "Stock Rate Category ID"),
                         new ChangeTrackerData("ItemsPerPallet", "Items Per Pallet"),
                         new ChangeTrackerData("ItemsPerLayer", "Items Per Layer"),
+<<<<<<< Updated upstream
                         new ChangeTrackerData("Paperless_KeyID", "Paperless Key ID")
+=======
+                        new ChangeTrackerData("Paperless_KeyID", "Paperless Key ID"),
+                        new ChangeTrackerData("ItemsPerCarton", "Items per Carton"),
+                        new ChangeTrackerData("ItemsPerInner", "Items per Inner"),
+                        new ChangeTrackerData("StockTypeID", "StockType ID"),
+                        new ChangeTrackerData("LayerPickEligible", "Layer Pick Eligible")
+>>>>>>> Stashed changes
                     };
                 }
                 return _ListChangeTrackerData;
             }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CategoryID = ext.CategoryID;
+            rtn.CompanyID = ext.CompanyID;
+            rtn.Description = ext.Description;
+            rtn.Height = ext.Height;
+            rtn.Width = ext.Width;
+            rtn.ItemsPerLayer = ext.ItemsPerLayer;
+            rtn.ItemsPerPallet = ext.ItemsPerPallet;
+            rtn.LayerPickEligible = ext.LayerPickEligible;
+            rtn.Length = ext.Length;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.PalletStorageTypeID = ext.PalletStorageTypeID;
+            rtn.Paperless_KeyID = ext.Paperless_KeyID;
+            rtn.ProductCode = ext.ProductCode;
+            rtn.SiteID = ext.SiteID;
+            rtn.StockRateCategoryID = ext.StockRateCategoryID;
+            rtn.ItemsPerCarton = ext.ItemsPerCarton;
+            rtn.ItemsPerInner = ext.ItemsPerInner;
+            rtn.StockTypeID = ext.StockTypeID;
+
+            return rtn;
+        }
+
 
     }
 }

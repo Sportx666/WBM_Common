@@ -38,9 +38,25 @@ namespace wbm_common.DataObjects
                 SingleID = 1,
                 TransactionHeaderID = 2,
                 AllRecords = 3,
+                ListID = 4
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -65,6 +81,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("TransactionHeaderID", "Transaction Header ID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -133,31 +157,31 @@ namespace wbm_common.DataObjects
 
                 if (!string.IsNullOrEmpty(TransactionReference))
                 {
-                    sb.Append(" AND TransactionReference like '%' + @TransactionReference + '%'");
+                    sb.Append(" AND OrderHeader.TransactionReference like '%' + @TransactionReference + '%'");
                     ListSqlParameter.Add(new SqlParameter("@TransactionReference", TransactionReference));
                 }
 
                 if (!string.IsNullOrEmpty(Description))
                 {
-                    sb.Append(" AND Description like '%' + @Description + '%'");
+                    sb.Append(" AND OrderHeader.Description like '%' + @Description + '%'");
                     ListSqlParameter.Add(new SqlParameter("@Description", Description));
                 }
 
                 if (EDIOrder.HasValue)
                 {
-                    sb.Append(" AND EDIOrder = @EDIOrder");
+                    sb.Append(" AND OrderHeader.EDIOrder = @EDIOrder");
                     ListSqlParameter.Add(new SqlParameter("@EDIOrder", EDIOrder.Value));
                 }
 
                 if (Priority.HasValue)
                 {
-                    sb.Append(" AND Priority = @Priority");
+                    sb.Append(" AND OrderHeader.Priority = @Priority");
                     ListSqlParameter.Add(new SqlParameter("@Priority", Priority.Value));
                 }
 
                 if (TransactionHeaderID > 0)
                 {
-                    sb.Append(" AND TransactionHeaderID = @TransactionHeaderID");
+                    sb.Append(" AND OrderHeader.TransactionHeaderID = @TransactionHeaderID");
                     ListSqlParameter.Add(new SqlParameter("@TransactionHeaderID", TransactionHeaderID));
                 }
 
@@ -238,5 +262,25 @@ namespace wbm_common.DataObjects
                 return _ListChangeTrackerData;
             }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.Description = ext.Description;
+            rtn.CompanyID = ext.CompanyID;
+            rtn.EDIOrder = ext.EDIOrder;
+            rtn.OrderDateTime = ext.OrderDateTime;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.Priority= ext.Priority;
+            rtn.SiteID = ext.SiteID;
+            rtn.TransactionHeaderID = ext.TransactionHeaderID;
+            rtn.TransactionReference = ext.TransactionReference;
+            rtn.TransactionTypeID = ext.TransactionTypeID;
+
+            return rtn;
+        }
+
     }
 }

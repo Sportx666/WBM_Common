@@ -74,12 +74,12 @@ namespace wbm_common.DataObjects
                 {
                     // Validate each field as required
 
-                    if (DataObjectValidator.DateMinMax("StartedDateTime",StartedDateTime_from, StartedDateTime_to, out ListLocalValidationErrors))
+                    if (!DataObjectValidator.DateMinMax("StartedDateTime",StartedDateTime_from, StartedDateTime_to, out ListLocalValidationErrors))
                     {
                         ValidationErrors.AddRange(ListLocalValidationErrors);
                     }
 
-                    if (DataObjectValidator.DateMinMax("FinishedDateTime", FinishedDateTime_from, FinishedDateTime_to, out ListLocalValidationErrors))
+                    if (!DataObjectValidator.DateMinMax("FinishedDateTime", FinishedDateTime_from, FinishedDateTime_to, out ListLocalValidationErrors))
                     {
                         ValidationErrors.AddRange(ListLocalValidationErrors);
                     }

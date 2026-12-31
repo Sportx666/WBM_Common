@@ -30,10 +30,43 @@ namespace wbm_common.DataObjects
                 AllRecords = 2,
                 SingleCompany = 3,
                 SingleSite = 4,
-                Paperless_KeyID = 5
+                Paperless_KeyID = 5,
+                ListID = 6
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else if (!string.IsNullOrEmpty(Paperless_KeyID))
+                {
+                    SearchMode = SearchModeType.Paperless_KeyID;
+                }
+                else if (string.IsNullOrEmpty(PublicLocationID))
+                {
+                    if (ListSiteID != null && ListSiteID.Count == 1)
+                    {
+                        SearchMode = SearchModeType.SingleSite;
+                    }
+                    else if (ListCompanyID != null && ListCompanyID.Count == 1)
+                    {
+                        SearchMode = SearchModeType.SingleCompany;
+                    }
+                    else
+                        SearchMode = SearchModeType.AllRecords;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
+
 
             public System.Boolean IsValid()
             {
@@ -74,6 +107,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("Paperless_KeyID", "Paperless_KeyID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -210,6 +251,19 @@ namespace wbm_common.DataObjects
                 }
                 return _ListChangeTrackerData;
             }
+        }
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CompanyID = ext.CompanyID;  
+            rtn.PalletStorageTypeID = ext.PalletStorageTypeID;
+            rtn.Paperless_KeyID = ext.Paperless_KeyID;
+            rtn.PublicLocationID = ext.PublicLocationID;
+            rtn.SiteID= ext.SiteID;
+
+            return rtn;
         }
 
     }

@@ -30,9 +30,24 @@ namespace wbm_common.DataObjects
                 PaperlessKeyID = 2,
                 TransactionHeaderID = 3,
                 AllRecords = 4,
+                ListID = 5
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -65,6 +80,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("TransactionHeaderID", "TransactionHeaderID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -104,19 +127,19 @@ namespace wbm_common.DataObjects
 
                 if (!string.IsNullOrEmpty(PaperlessKeyID))
                 {
-                    sb.Append(" AND PaperlessID = @PaperlessID");
+                    sb.Append(" AND PaperlessTransactionXref.PaperlessID = @PaperlessID");
                     ListSqlParameter.Add(new SqlParameter("@PaperlessID", PaperlessKeyID));
                 }
 
                 if (!string.IsNullOrEmpty(ReferenceNumber))
                 {
-                    sb.Append(" AND ReferenceNumber like '%' + @ReferenceNumber + '%'");
+                    sb.Append(" AND PaperlessTransactionXref.ReferenceNumber like '%' + @ReferenceNumber + '%'");
                     ListSqlParameter.Add(new SqlParameter("@ReferenceNumber", ReferenceNumber));
                 }
 
                 if (TransactionHeaderID > 0)
                 {
-                    sb.Append(" AND TransactionHeaderID = @TransactionHeaderID");
+                    sb.Append(" AND PaperlessTransactionXref.TransactionHeaderID = @TransactionHeaderID");
                     ListSqlParameter.Add(new SqlParameter("@TransactionHeaderID", TransactionHeaderID));
                 }
 
@@ -154,6 +177,11 @@ namespace wbm_common.DataObjects
             public int TransactionHeaderID { get; set; }
 
         }
+
+        public class dbRowExtended : dbRow 
+        {
+        }
+
         public dbRow dbRow_instance { get; set; }
 
         public class SearchResult
@@ -182,5 +210,20 @@ namespace wbm_common.DataObjects
                 return _ListChangeTrackerData;
             }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CompanyID = ext.CompanyID;
+            rtn.PaperlessDataTypeID = ext.PaperlessDataTypeID;
+            rtn.PaperlessKeyID = ext.PaperlessKeyID;
+            rtn.ReferenceNumber = ext.ReferenceNumber;
+            rtn.TransactionHeaderID = ext.TransactionHeaderID;
+
+            return rtn;
+        }
+
     }
 }

@@ -45,9 +45,24 @@ namespace wbm_common.DataObjects
                 Undefined = 0,
                 SingleID = 1,
                 AllRecords = 2,
+                ListID = 3
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -66,11 +81,19 @@ namespace wbm_common.DataObjects
                         ValidationErrors.Add(new Tuple<string, string>("ID", "Single ID must be specified."));
                     }
                 }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
+                    }
+                }
                 else
                 {
                     // Validate each field as required
 
-                    if (DataObjectValidator.DateMinMax("PurchaseOrderDateTime", PurchaseOrderDateTime_from, PurchaseOrderDateTime_to, out ListLocalValidationErrors) == false)
+                    if (!DataObjectValidator.DateMinMax("PurchaseOrderDateTime", PurchaseOrderDateTime_from, PurchaseOrderDateTime_to, out ListLocalValidationErrors))
                     {
                         ValidationErrors.AddRange(ListLocalValidationErrors);
                     }   
@@ -141,25 +164,25 @@ namespace wbm_common.DataObjects
 
                 if (!string.IsNullOrEmpty(TransactionReference))
                 {
-                    sb.Append(" AND TransactionReference like '%' + @TransactionReference + '%'");
+                    sb.Append(" AND PurchaseOrderHeader.TransactionReference like '%' + @TransactionReference + '%'");
                     ListSqlParameter.Add(new SqlParameter("@TransactionReference", TransactionReference));
                 }
 
                 if (!string.IsNullOrEmpty(Description))
                 {
-                    sb.Append(" AND Description like '%' + @Description + '%'");
+                    sb.Append(" AND PurchaseOrderHeader.Description like '%' + @Description + '%'");
                     ListSqlParameter.Add(new SqlParameter("@Description", Description));
                 }
 
                 if (!string.IsNullOrEmpty(SupplierName))
                 {
-                    sb.Append(" AND SupplierName like '%' + @SupplierName + '%'");
+                    sb.Append(" AND PurchaseOrderHeader.SupplierName like '%' + @SupplierName + '%'");
                     ListSqlParameter.Add(new SqlParameter("@SupplierName", SupplierName));
                 }
 
                 if (!string.IsNullOrEmpty(ContainerNumber))
                 {
-                    sb.Append(" AND ContainerNumber like '%' + @ContainerNumber + '%'");
+                    sb.Append(" AND PurchaseOrderHeader.ContainerNumber like '%' + @ContainerNumber + '%'");
                     ListSqlParameter.Add(new SqlParameter("@ContainerNumber", ContainerNumber));
                 }
 
@@ -179,19 +202,19 @@ namespace wbm_common.DataObjects
 
                 if (EDIReceipt.HasValue)
                 {
-                    sb.Append(" AND EDIReceipt = @EDIReceipt");
+                    sb.Append(" AND PurchaseOrderHeader.EDIReceipt = @EDIReceipt");
                     ListSqlParameter.Add(new SqlParameter("@EDIReceipt", EDIReceipt.Value));
                 }
 
                 if (Priority.HasValue)
                 {
-                    sb.Append(" AND Priority = @Priority");
+                    sb.Append(" AND PurchaseOrderHeader.Priority = @Priority");
                     ListSqlParameter.Add(new SqlParameter("@Priority", Priority.Value));
                 }
 
                 if (TransactionHeaderID > 0)
                 {
-                    sb.Append(" AND TransactionHeaderID = @TransactionHeaderID");
+                    sb.Append(" AND PurchaseOrderHeader.TransactionHeaderID = @TransactionHeaderID");
                     ListSqlParameter.Add(new SqlParameter("@TransactionHeaderID", TransactionHeaderID));
                 }
 
@@ -287,5 +310,29 @@ namespace wbm_common.DataObjects
                 return _ListChangeTrackerData;
             }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CompanyID = ext.CompanyID;
+            rtn.ContainerNumber = ext.ContainerNumber;
+            rtn.ContainerSizeID = ext.ContainerSizeID;
+            rtn.ContainerUnloadTypeID = ext.ContainerUnloadTypeID;
+            rtn.Description = ext.Description;
+            rtn.EDIReceipt = ext.EDIReceipt;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.Priority = ext.Priority;
+            rtn.PurchaseOrderDateTime = ext.PurchaseOrderDateTime;
+            rtn.SiteID = ext.SiteID;
+            rtn.SupplierName = ext.SupplierName;
+            rtn.TransactionHeaderID = ext.TransactionHeaderID;
+            rtn.TransactionReference = ext.TransactionReference;
+            rtn.TransactionTypeID = ext.TransactionTypeID;
+
+            return rtn;
+        }
+
     }
 }

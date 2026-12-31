@@ -17,6 +17,7 @@ namespace wbm_common.DataObjects
                 Undefined = 0,
                 SingleID = 1,
                 AllRecords = 2,
+                ListID = 3
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
@@ -36,6 +37,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("ID", "Single ID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -72,7 +81,7 @@ namespace wbm_common.DataObjects
 
                 if (!string.IsNullOrEmpty(Description))
                 {
-                    sb.Append(" AND Description like '%' + @Description + '%'");
+                    sb.Append(" AND LongRunProcessStatusDescription.Description like '%' + @Description + '%'");
                     ListSqlParameter.Add(new SqlParameter("@Description", Description));
                 }
 
@@ -123,6 +132,15 @@ namespace wbm_common.DataObjects
                 }
                 return _ListChangeTrackerData;
             }
+        }
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.Description = ext.Description;
+
+            return rtn;
         }
 
     }

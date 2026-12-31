@@ -35,10 +35,25 @@ namespace wbm_common.DataObjects
             {
                 Undefined = 0,
                 SingleID = 1,
-                TransactionHeaderID = 2
+                TransactionHeaderID = 2,
+                ListID = 3
             }
 
-            public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public SearchModeType SearchMode { get; set; }
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -60,6 +75,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("TransactionHeader", "TransactionHeaderID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -127,10 +150,29 @@ namespace wbm_common.DataObjects
                         ListSqlParameter.AddRange(generateListParamater);
                 }
 
+                if (DataObjectSQLGenerator.ListSiteID(ListSiteID, out generateSQL, out generateListParamater, "TransactionException."))
+                {
+                    sb.Append(generateSQL);
+                    if (generateListParamater != null)
+                        ListSqlParameter.AddRange(generateListParamater);
+                }
+
                 if (!string.IsNullOrEmpty(Description))
                 {
                     sb.Append(" AND TransactionException.Description like '%' + @Description + '%'");
                     ListSqlParameter.Add(new SqlParameter("@Description", Description));
+                }
+
+                if (!string.IsNullOrEmpty(ClearedMethod))
+                {
+                    sb.Append(" AND TransactionException.ClearedMethod like '%' + @ClearedMethod + '%'");
+                    ListSqlParameter.Add(new SqlParameter("@ClearedMethod", ClearedMethod));
+                }
+
+                if (ClearedUserID != 0)
+                {
+                    sb.Append(" AND TransactionException.ClearedUserID = @ClearedUserID ");
+                    ListSqlParameter.Add(new SqlParameter("@ClearedUserID", ClearedUserID));
                 }
 
                 if (ClearedFlag.HasValue)
@@ -221,6 +263,21 @@ namespace wbm_common.DataObjects
                 }
                 return _ListChangeTrackerData;
             }
+        }
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.ClearedDateTime = ext.ClearedDateTime;  
+            rtn.ClearedFlag = ext.ClearedFlag;
+            rtn.ClearedMethod = ext.ClearedMethod;
+            rtn.Description = ext.Description;
+            rtn.TransactionDetailID = ext.TransactionDetailID;
+            rtn.TransactionExceptionTypeID = ext.TransactionExceptionTypeID;
+            rtn.TransactionHeaderID = ext.TransactionHeaderID;
+
+            return rtn;
         }
 
     }

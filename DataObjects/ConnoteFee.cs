@@ -15,7 +15,6 @@ namespace wbm_common.DataObjects
             public List<int> ListCompanyID { get; set; }
             public List<int> ListOwnerID { get; set; }
             public List<int> ListSiteID { get; set; }
-            public List<int> ListCustomerID { get; set; }
             public List<int> ListCarrierID { get; set; }
             public string RateCollectionRateChargeCode { get; set; }
 
@@ -24,10 +23,25 @@ namespace wbm_common.DataObjects
                 Undefined = 0,
                 SingleID = 1,
                 SingleOwnerID = 2,
-                AllRecords = 3
+                AllRecords = 3,
+                ListID = 4
             }
 
             public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
 
             public System.Boolean IsValid()
             {
@@ -44,6 +58,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("ID", "Single ID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -74,14 +96,12 @@ namespace wbm_common.DataObjects
                         Company.ShortName AS Company_ShortName,
                         Owner.Name AS Owner_Name,
                         Carrier.PublicID AS Carrier_PublicID,
-                        CustomerAddress.Name AS Customer_PublicID,
                         RateCode.Description AS RateCode_Code,
                         Security_User.PublicID as Created_UserPublicID
                     FROM ConnoteFee 
                         LEFT JOIN Site ON ConnoteFee.SiteID = Site.ID
                         LEFT JOIN Company ON ConnoteFee.CompanyID = Company.ID
                         LEFT JOIN Owner ON ConnoteFee.OwnerID = Owner.ID
-                        LEFT JOIN CustomerAddress ON ConnoteFee.CustomerID = CustomerAddress.ID
                         LEFT JOIN Carrier ON ConnoteFee.CarrierID = Carrier.ID
                         LEFT JOIN RateCode ON ConnoteFee.RateCollectionRateChargeCode = RateCode.RateCode
                         LEFT JOIN Security_User on ConnoteFee.CreatedUserID = Security_User.ID
@@ -105,13 +125,6 @@ namespace wbm_common.DataObjects
                 }
 
                 if (DataObjectSQLGenerator.ListSiteID(ListSiteID, out generateSQL, out generateListParamater, "ConnoteFee."))
-                {
-                    sb.Append(generateSQL);
-                    if (generateListParamater != null)
-                        ListSqlParameter.AddRange(generateListParamater);
-                }
-
-                if (DataObjectSQLGenerator.ListCustomerID(ListCustomerID, out generateSQL, out generateListParamater, "ConnoteFee."))
                 {
                     sb.Append(generateSQL);
                     if (generateListParamater != null)
@@ -152,8 +165,6 @@ namespace wbm_common.DataObjects
             public int OwnerID { get; set; }
             [Range(1, int.MaxValue, ErrorMessage = "SiteID is required")]
             public int SiteID { get; set; }
-            [Range(1, int.MaxValue, ErrorMessage = "CustomerAddressID is required")]
-            public int CustomerAddressID { get; set; }
             [Range(0, int.MaxValue, ErrorMessage = "CarrierID is required")]
             public int CarrierID { get; set; }
             [Required(ErrorMessage = "RateCollectionRateChargeCode is required")]
@@ -167,7 +178,6 @@ namespace wbm_common.DataObjects
             public string? Owner_Name { get; set; }
             public string? Site_PublicID { get; set; }
             public string? Carrier_PublicID { get; set; }
-            public string? Customer_PublicID { get; set; }
             public string? RateCode_Code { get; set; }
             public string? Created_UserPublicID { get; set; }
 
@@ -180,7 +190,7 @@ namespace wbm_common.DataObjects
             public List<dbRow> ListResult { get; set; }
         }
         [JsonIgnore]
-        public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "SiteID", "OwnerID", "CustomerAddressID", "CarrierID", "RateCollectionRateChargeCode" };
+        public static readonly List<string> MyRequiredList = new List<string> { "CompanyID", "SiteID", "OwnerID", "CarrierID", "RateCollectionRateChargeCode" };
         private static List<ChangeTrackerData> _ListChangeTrackerData;
 
         public static List<ChangeTrackerData> ListChangeTrackerData
@@ -194,7 +204,6 @@ namespace wbm_common.DataObjects
                         new ChangeTrackerData("CompanyID", "Company ID"),
                         new ChangeTrackerData("OwnerID", "Owner ID"),
                         new ChangeTrackerData("SiteID", "Site ID"),
-                        new ChangeTrackerData("CustomerAddressID", "Customer Address ID"),
                         new ChangeTrackerData("CarrierID", "Carrier ID"),
                         new ChangeTrackerData("RateCollectionRateChargeCode", "RateCollection Rate Charge Code"),
                     };
@@ -202,6 +211,21 @@ namespace wbm_common.DataObjects
                 return _ListChangeTrackerData;
             }
         }
+
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.CarrierID = ext.CarrierID;
+            rtn.CompanyID = ext.CompanyID;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.RateCollectionRateChargeCode = ext.RateCollectionRateChargeCode;
+            rtn.SiteID = ext.SiteID;
+
+            return rtn;
+        }
+
 
     }
 }

@@ -46,10 +46,29 @@ namespace wbm_common.DataObjects
             {
                 Undefined = 0,
                 SingleID = 1,
-                TransactionHeaderID = 2
+                TransactionHeaderID = 2,
+                ListID = 3
             }
 
-            public SearchModeType SearchMode { get; set; } = SearchModeType.Undefined;
+            public SearchModeType SearchMode { get; set; }
+            public void SetSearchMode()
+            {
+                if (ID > 0)
+                {
+                    SearchMode = SearchModeType.SingleID;
+                }
+                else if (ListID != null && ListID.Count > 0)
+                {
+                    SearchMode = SearchModeType.ListID;
+                }
+                else if (ListTransactionHeaderID != null || ListTransactionHeaderID.Count == 1)
+                {
+                    SearchMode = SearchModeType.TransactionHeaderID;
+                }
+                else
+                    SearchMode = SearchModeType.Undefined;
+            }
+
 
             public System.Boolean IsValid()
             {
@@ -71,6 +90,14 @@ namespace wbm_common.DataObjects
                     {
                         rtnVal = false;
                         ValidationErrors.Add(new Tuple<string, string>("TransactionHeader", "TransactionHeaderID must be specified."));
+                    }
+                }
+                else if (SearchMode == SearchModeType.ListID)
+                {
+                    if (ListID == null || ListID.Count == 0)
+                    {
+                        rtnVal = false;
+                        ValidationErrors.Add(new Tuple<string, string>("ListID", "ListID must be populated."));
                     }
                 }
                 else
@@ -324,6 +351,33 @@ namespace wbm_common.DataObjects
                 }
                 return _ListChangeTrackerData;
             }
+        }
+        public static dbRow CastExtendedAsdbRow(dbRowExtended ext)
+        {
+            dbRowCreatedLast_Base rtnsub = dbRowCreatedLast_Base.CastExtendedAsdbRow(ext, new dbRowExtended());
+            dbRow rtn = (dbRow)rtnsub;
+
+            rtn.ActualCustomerExtended = ext.ActualCustomerExtended;
+            rtn.ActualCustomerFuel = ext.ActualCustomerFuel;
+            rtn.ActualCustomerRate = ext.ActualCustomerRate;
+            rtn.CalculatedExtended = ext.CalculatedExtended;
+            rtn.CalculatedFuel = ext.CalculatedFuel;
+            rtn.CalculatedRate = ext.CalculatedRate;
+            rtn.ChargeDescription = ext.ChargeDescription;
+            rtn.CompanyID = ext.CompanyID;
+            rtn.ExceptionFlag = ext.ExceptionFlag;
+            rtn.FullDescription = ext.FullDescription;
+            rtn.Override = ext.Override;
+            rtn.OwnerID = ext.OwnerID;
+            rtn.Quantity = ext.Quantity;
+            rtn.RateCode = ext.RateCode;
+            rtn.RateCodeID = ext.RateCodeID;
+            rtn.SiteID = ext.SiteID;
+            rtn.SortOrder = ext.SortOrder;
+            rtn.TransactionDateTime = ext.TransactionDateTime;
+            rtn.TransactionHeaderID = ext.TransactionHeaderID;
+
+            return rtn;
         }
 
     }

@@ -462,15 +462,11 @@ namespace wbm_common.DataObjects
                         new ChangeTrackerData("StockRateCategoryID", "Stock Rate Category ID"),
                         new ChangeTrackerData("ItemsPerPallet", "Items Per Pallet"),
                         new ChangeTrackerData("ItemsPerLayer", "Items Per Layer"),
-<<<<<<< Updated upstream
-                        new ChangeTrackerData("Paperless_KeyID", "Paperless Key ID")
-=======
                         new ChangeTrackerData("Paperless_KeyID", "Paperless Key ID"),
                         new ChangeTrackerData("ItemsPerCarton", "Items per Carton"),
                         new ChangeTrackerData("ItemsPerInner", "Items per Inner"),
                         new ChangeTrackerData("StockTypeID", "StockType ID"),
                         new ChangeTrackerData("LayerPickEligible", "Layer Pick Eligible")
->>>>>>> Stashed changes
                     };
                 }
                 return _ListChangeTrackerData;

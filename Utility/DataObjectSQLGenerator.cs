@@ -278,33 +278,33 @@ namespace wbm_common.Utility
             return true;
         }
 
-        public static bool ListContainerUnloadTypeID(List<int> ListContainerUnloadTypeID, out string SQLStatement, out List<SqlParameter> ListSqlParameter)
+        public static bool ListContainerUnLoadTypeID(List<int> ListContainerUnLoadTypeID, out string SQLStatement, out List<SqlParameter> ListSqlParameter, string prefix = "")
         {
             SQLStatement = null;
             ListSqlParameter = null;
-            if (ListContainerUnloadTypeID == null || ListContainerUnloadTypeID.Count == 0)
+            if (ListContainerUnLoadTypeID == null || ListContainerUnLoadTypeID.Count == 0)
             {
-                // No ContainerUnloadTypeIDs provided
+                // No ContainerUnLoadTypeIDs provided
                 return false;
             }
 
-            if (ListContainerUnloadTypeID.Count == 1)
+            if (ListContainerUnLoadTypeID.Count == 1)
             {
-                SQLStatement = " AND ContainerUnloadTypeID = @ContainerUnloadTypeID";
+                SQLStatement = $" AND {prefix}ContainerUnLoadTypeID = @ContainerUnLoadTypeID";
 
                 ListSqlParameter = new List<SqlParameter>
                 {
-                    new SqlParameter("@ContainerUnloadTypeID", ListContainerUnloadTypeID[0])
+                    new SqlParameter("@ContainerUnLoadTypeID", ListContainerUnLoadTypeID[0])
                 };
             }
             else
             {
                 StringBuilder sb = new StringBuilder();
-                sb.Append(" AND ContainerUnloadTypeID IN (");
+                sb.Append($" AND {prefix}ContainerUnLoadTypeID IN (");
                 string csep = "";
-                for (int cnt = 0; cnt < ListContainerUnloadTypeID.Count; cnt++)
+                for (int cnt = 0; cnt < ListContainerUnLoadTypeID.Count; cnt++)
                 {
-                    sb.Append(csep + ListContainerUnloadTypeID[cnt]);
+                    sb.Append(csep + ListContainerUnLoadTypeID[cnt]);
                     csep = ",";
                 }
                 sb.Append(")");

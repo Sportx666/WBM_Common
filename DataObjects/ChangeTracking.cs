@@ -97,9 +97,6 @@ namespace wbm_common.DataObjects
             PalletType = 78,
             InvoiceReportGroup = 79,
             InvoiceReportGroupDefn = 80,
-<<<<<<< Updated upstream
-            InvoiceReportGroupMember = 81
-=======
             InvoiceReportGroupMember = 81,
             CustomOptions = 82,
             CustomOptionsCategory = 83,
@@ -108,7 +105,6 @@ namespace wbm_common.DataObjects
             FuelLevyRate = 86,
             FuelLevyDefn = 87,
             ZoneType = 88
->>>>>>> Stashed changes
         }
 
 

@@ -193,7 +193,7 @@ namespace wbm_common.DataObjects
                         ListSqlParameter.AddRange(generateListParamater);
                 }
 
-                if (DataObjectSQLGenerator.ListContainerUnloadTypeID(ListContainerUnloadTypeID, out generateSQL, out generateListParamater))
+                if (DataObjectSQLGenerator.ListContainerUnLoadTypeID(ListContainerUnloadTypeID, out generateSQL, out generateListParamater))
                 {
                     sb.Append(generateSQL);
                     if (generateListParamater != null)

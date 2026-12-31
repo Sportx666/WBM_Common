@@ -88,7 +88,7 @@ namespace wbm_common.DataObjects
                 StringBuilder sb = new StringBuilder();
                 sb.Append(@"SELECT StorageRateCodeFrom.*,
                                  Security_User.PublicID as Created_UserPublicID
-                            FROM Security_User
+                            FROM StorageRateCodeFrom
                                  LEFT JOIN Security_User on StorageRateCodeFrom.CreatedUserID = Security_User.ID
                             WHERE 1=1");
 

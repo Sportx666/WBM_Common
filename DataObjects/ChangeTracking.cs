@@ -104,7 +104,8 @@ namespace wbm_common.DataObjects
             StockPackageType = 85,
             FuelLevyRate = 86,
             FuelLevyDefn = 87,
-            ZoneType = 88
+            ZoneType = 88,
+            StorageLookup = 89
         }
 
 

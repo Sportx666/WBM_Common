@@ -86,6 +86,13 @@ namespace wbm_common.NonDatabaseObjects
             // 0 when the pallet has no hire
             public int HireRateCodeID { get; set; }
             public Decimal HireAmount { get; set; }
+
+            // Names for the report, filled in by the caller
+            public string? Location_PublicLocationID { get; set; }
+            public string? Stock_ProductCode { get; set; }
+            public string? PalletType_PublicID { get; set; }
+            public string? StorageRateChargeCode { get; set; }
+            public string? HireRateChargeCode { get; set; }
         }
 
         public enum ChargeType
@@ -123,6 +130,8 @@ namespace wbm_common.NonDatabaseObjects
             public int LocationID { get; set; }
             public string Problem { get; set; }
             public Boolean HoldsCharge { get; set; }
+            // Name for the report, filled in by the caller
+            public string? Location_PublicLocationID { get; set; }
         }
         #endregion
 
@@ -652,6 +661,15 @@ namespace wbm_common.NonDatabaseObjects
         #endregion
 
         #region Transactions
+        // Every reference the customer's week can use. Only a price change during the week uses more than the first one
+        public static List<string> TransactionReferences(string Site_PublicID, string SourceOwnerID, DateTime WeekStart)
+        {
+            string First = "STORAGE-" + Site_PublicID + "-" + SourceOwnerID + "-" + WeekStart.ToString("yyyyMMdd");
+
+            // A price can change on each day after the Monday, so there are at most seven
+            return Enumerable.Range(1, 7).Select(x => x == 1 ? First : First + "-" + x).ToList();
+        }
+
         // One transaction for the week with one detail per rate, or one per price if a price changed during the week.
         // While OnHold is true they have CanInvoice off, so the invoice run leaves them out
         public List<TransactionHolder> CreateTransactions(string CreatedMethod, int CreatedUserID)
@@ -668,8 +686,7 @@ namespace wbm_common.NonDatabaseObjects
                 Header.TransactionSourceID = 1; // Paperless
                 Header.TransactionTypeID = 3; // Storage
                 Header.TransactionDateTime = Period.Min(x => x.ChargeDate);
-                Header.TransactionReference = "STORAGE-" + Site_PublicID + "-" + Owner_Row.SourceOwnerID + "-" + WeekStart.ToString("yyyyMMdd")
-                    + (ListTransactionHolder.Count == 0 ? "" : "-" + (ListTransactionHolder.Count + 1));
+                Header.TransactionReference = TransactionReferences(Site_PublicID, Owner_Row.SourceOwnerID, WeekStart)[ListTransactionHolder.Count];
                 Header.Description = "Storage " + WeekStart.ToString("dd/MM/yyyy") + " to " + WeekEnd.AddDays(-1).ToString("dd/MM/yyyy")
                     + (PickedDay.HasValue ? ", highest day " + PickedDay.Value.ToString("ddd dd/MM/yyyy") : ", Monday plus inbound");
                 Header.InvoiceHeaderID = 0;
@@ -696,7 +713,10 @@ namespace wbm_common.NonDatabaseObjects
                 {
                     TransactionExceptionTypeID = 1,
                     Description = x.Count() == 1 ? x.Key : x.Key + " (" + x.Count() + " pallets)",
-                    ClearedFlag = false
+                    ClearedFlag = false,
+                    // Not cleared yet. The API can't read these back if they are empty, and datetime has no year 1
+                    ClearedDateTime = new DateTime(1900, 1, 1),
+                    ClearedMethod = ""
                 }).ToList();
 
                 ListTransactionHolder.Add(Holder);

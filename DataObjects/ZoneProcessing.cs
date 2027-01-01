@@ -146,10 +146,12 @@ namespace wbm_common.DataObjects
                 sb.Append(@"SELECT ZoneProcessing.*,
                             Site.PublicID AS Site_PublicID,
                             Company.ShortName AS Company_ShortName,
+                            ZoneType.PublicID AS ZoneType_PublicID,
                             Security_User.PublicID as Created_UserPublicID
                     FROM ZoneProcessing 
                         LEFT JOIN Site ON ZoneProcessing.SiteID = Site.ID
                         LEFT JOIN Company ON ZoneProcessing.CompanyID = Company.ID
+                        LEFT JOIN ZoneType ON ZoneProcessing.ZoneTypeID = ZoneType.ID
                         LEFT JOIN Security_User on ZoneProcessing.CreatedUserID = Security_User.ID
                     WHERE 1=1");
 
